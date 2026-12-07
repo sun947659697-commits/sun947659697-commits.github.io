@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Kunci Pintar</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #e8eaed; }
+  main { max-width: 440px; margin: 0 auto; padding: 40px 22px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  p { color: #aab1bb; margin: 8px 0; }
+  .card { background: #161b22; border: 1px solid #2a313b; border-radius: 18px; padding: 20px; margin-top: 22px; }
+  button, a.btn { display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 14px; padding: 15px; font: 600 16px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+  .main { background: #4f8cff; color: #fff; }
+  .alt { background: #252c36; color: #e8eaed; margin-top: 12px; }
+  ol { padding-left: 20px; color: #aab1bb; }
+  #code { word-break: break-all; font: 12px ui-monospace, Menlo, monospace; color: #7d8590; margin-top: 12px; }
+  .ok { color: #4fd68e; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t"></h1>
+  <p id="s"></p>
+  <div class="card" id="has">
+    <a class="btn main" id="open" href="#"></a>
+    <button class="alt" id="copy" type="button"></button>
+    <p id="done" class="ok" hidden></p>
+    <ol id="steps"></ol>
+    <div id="code"></div>
+  </div>
+  <div class="card" id="none" hidden><p id="bad"></p></div>
+</main>
+<script>
+// The invite code is in the part after "#", which the browser never sends to any server (GitHub only serves this
+// file). Nothing here loads other files, counts visits or sends the code anywhere: it only hands it to the app.
+(function () {
+  var L = {
+    id: { t: "Undangan kunci mobil", s: "Seseorang membagikan kunci mobilnya kepada Anda lewat aplikasi Kunci Pintar.",
+          open: "Buka di aplikasi Kunci Pintar", copy: "Salin kode undangan", done: "Kode disalin. Buka aplikasinya, kode akan terbaca otomatis.",
+          steps: ["Pasang aplikasi Kunci Pintar (minta file APK ke pemilik mobil).", "Ketuk “Buka di aplikasi”. Jika tidak terbuka, salin kode lalu buka aplikasinya.", "Undangan berlaku 24 jam dan hanya sekali pakai."],
+          bad: "Tautan ini tidak berisi kode undangan. Minta pemilik mobil mengirim ulang." },
+    zh: { t: "车钥匙邀请", s: "有人通过 Kunci Pintar App 把车钥匙分享给你。",
+          open: "用 Kunci Pintar App 打开", copy: "复制邀请码", done: "已复制。打开 App，会自动读到邀请码。",
+          steps: ["先安装 Kunci Pintar App（向车主要 APK 文件）。", "点「用 App 打开」。打不开的话，复制邀请码再打开 App。", "邀请 24 小时内有效，只能用一次。"],
+          bad: "这个链接里没有邀请码，请车主重新发送。" },
+    en: { t: "Car key invite", s: "Someone shared their car key with you through the Kunci Pintar app.",
+          open: "Open in the Kunci Pintar app", copy: "Copy the invite code", done: "Copied. Open the app; it reads the code by itself.",
+          steps: ["Install the Kunci Pintar app (ask the car owner for the APK).", "Tap “Open in the app”. If nothing opens, copy the code and open the app.", "The invite is valid for 24 hours and works once."],
+          bad: "This link has no invite code. Ask the car owner to send it again." }
+  };
+  var lang = (navigator.language || "id").slice(0, 2);
+  var T = L[lang] || L.id;
+  document.documentElement.lang = L[lang] ? lang : "id";
+  var $ = function (id) { return document.getElementById(id); };
+  $("t").textContent = T.t; $("s").textContent = T.s;
+  var m = /KP1\.[A-Za-z0-9_-]{60,400}/.exec(decodeURIComponent(location.hash || ""));
+  if (!m) { $("has").hidden = true; $("none").hidden = false; $("bad").textContent = T.bad; return; }
+  var code = m[0];
+  $("open").textContent = T.open; $("copy").textContent = T.copy;
+  $("open").href = "intent://join/" + code + "#Intent;scheme=kuncipintar;package=local.xforce.remote;end";
+  T.steps.forEach(function (x) { var li = document.createElement("li"); li.textContent = x; $("steps").appendChild(li); });
+  $("code").textContent = code;
+  $("copy").onclick = function () {
+    var ok = function () { $("done").textContent = T.done; $("done").hidden = false; };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, function () {}); else {
+      var r = document.createRange(); r.selectNodeContents($("code"));
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); ok();
+    }
+  };
+})();
+</script>
+</body>
+</html>

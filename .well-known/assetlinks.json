@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "local.xforce.remote",
+    "sha256_cert_fingerprints": ["20:CF:3D:7E:3E:59:6D:9B:29:2D:94:C7:5D:2A:9F:82:DD:22:86:99:4E:2B:EE:E3:CB:B1:C6:F6:B5:5F:AD:67"]
+  }
+}]
